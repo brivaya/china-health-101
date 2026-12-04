@@ -6,8 +6,11 @@
 
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = new URL('../', import.meta.url).pathname;
+// 必须用 fileURLToPath：Windows 下 URL.pathname 形如 /C:/...，
+// existsSync 会判定目录不存在，导致 lint 静默跳过全部内容文件（假通过）。
+const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const errors = [];
 let checked = 0;
 
@@ -23,7 +26,9 @@ function walk(dir) {
 }
 
 function frontmatterOf(content) {
-  const match = content.match(/^---\n([\s\S]*?)\n---/);
+  // 兼容 LF / CRLF：Windows 下 core.autocrlf=true 会检出 CRLF 文件，
+  // 只认 \n 会把所有 frontmatter 误判为缺失。
+  const match = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
   return match ? match[1] : null;
 }
 

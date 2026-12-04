@@ -8,9 +8,11 @@
 
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { descriptions } from './descriptions.i18n.mjs';
 
-const OUT_DIR = new URL('../src/content/cards/', import.meta.url).pathname;
+// 用 fileURLToPath 保证 Windows / UNC 路径下生成目录可访问
+const OUT_DIR = fileURLToPath(new URL('../src/content/cards/', import.meta.url));
 const VERIFIED = '2026-11-26';
 
 const P = (lang, flag, label, text) => ({ lang, flag, label, text });
